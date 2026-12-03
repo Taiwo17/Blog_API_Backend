@@ -33,7 +33,7 @@ const blogSchema = Schema(
   }
 )
 
-// console.log(blogSchema.path('users').ref('User'))
+
 
 const Blog = model('Blog', blogSchema)
 

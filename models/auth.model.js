@@ -56,7 +56,7 @@ userSchema.pre('save', async function (next) {
 
 userSchema.methods.generateToken = function generateToken() {
   const options = {
-    expiresIn: '6h',
+    expiresIn: '7d',
     issuer: 'lms-hasher',
   }
   return jwt.sign({ id: this._id }, process.env.TOKEN_SECRET, options)

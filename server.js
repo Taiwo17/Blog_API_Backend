@@ -1,6 +1,7 @@
 const express = require('express')
 const dotenv = require('dotenv').config()
 const swaggerUi = require('swagger-ui-express')
+const mongoose = require('mongoose');
 const PORT = process.env.PORT || process.env.LOCAL
 const docs = require('./docs')
 const cors = require('cors')
@@ -26,6 +27,19 @@ process.on('uncaughtException', (err) => {
 // Sanitize data
 server.use(mongoSanitize())
 
+// Health Check
+
+server.get('/health', (req, res) => {
+  const dbStatus = mongoose.connection.readyState
+
+  res.status(dbStatus === 1 ? 200 : 503).json({
+    success: dbStatus === 1,
+    server: 'Running',
+    database: dbStatus === 1 ? 'Connected' : 'Disconnected',
+    timestamp: new Date().toISOString()
+  })
+})
+
 // Rate Limit for the api
 
 const limiter = rateLimit({
@@ -50,7 +64,7 @@ server.use(cors()) // Cors Middlewares
 // Defining the swagger page
 server.use('/docs', swaggerUi.serve, swaggerUi.setup(docs, { explorer: true }))
 
-console.log(`Docs is available at http://localhost:${process.env.LOCAL}/docs`)
+console.log(`Docs is available at http://localhost:${process.env.PORT}/docs`)
 
 // Defining the API routes
 const userDetails = require('./routes/auth.route')
@@ -61,6 +75,8 @@ server.get('/', (req, res) => {
     message: 'You are in the Home page now',
   })
 })
+
+
 
 // Different routes for the APIs
 server.use('/api/v1', userDetails)
